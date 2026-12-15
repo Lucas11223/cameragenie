@@ -85,3 +85,19 @@ Results: test_seen top-1 0.703 / macro-F1 0.565; test_unseen top-1 0.571 / macro
 - v2 sizes: train 14,450, val 2,551, test_seen 15,855, val_unseen 1,664, test_unseen 23,266.
 - **Next: run 3** re-trains the same baseline on v2 (`configs/resnet50_baseline_v2.yaml`, new checkpoint folder) so
   every Phase 3 ablation compares against a baseline selected on a leak-free val.
+
+## 2026-12-15 · Run 3 evaluated (ResNet-50 baseline, splits v2) and Phase 3 plan
+
+Results: val 0.737 / 0.640; test_seen 0.659 / 0.525; test_unseen 0.535 / 0.358 (top-1 / macro-F1, 16 classes).
+Notes in `results.md`.
+
+- **Run 3 replaces run 2 as the baseline.** Its val is leak-free (val-to-test_seen gap 8 points instead of 17), so its
+  model selection can be trusted. Run 2 stays in the log for transparency; the two are not directly comparable
+  because v2 also scores the empty class.
+- **Phase 3 ablations, one change each vs run 3** (configs `p3_*.yaml`):
+    1. `p3_balanced_sampler`: class-balanced sampling, targets macro-F1 and the rare classes.
+    2. `p3_grayscale_aug`: random grayscale p=0.3, tests whether removing colour cues helps at new cameras.
+    3. `p3_convnext_tiny`: a stronger, ImageNet-22k-pretrained backbone (ConvNeXt-Tiny).
+  MegaDetector crops are the planned fourth ablation; it needs a detection pass over all ~58k images first, so it
+  waits until these three are in.
+- Epoch count unchanged (3 probe + 12 fine-tune) for comparability, even though val loss suggests fewer epochs would do.

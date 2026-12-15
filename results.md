@@ -9,7 +9,10 @@ Top-1 and macro-F1 are on labelled images of the classes the model was trained o
 | 0 | 2026-12-15 | sanity.yaml | n/a | Phase 0 pipeline check (FakeData) | n/a | n/a | n/a | n/a | n/a | passed on Colab T4; checkpoint written to Drive |
 | 1 | 2026-12-15 | resnet50_baseline.yaml | v1 | ResNet-50 linear probe, 3 epochs | 0.554 | not evaluated | not evaluated | not evaluated | not evaluated | best probe epoch; fine-tune started from it |
 | 2 | 2026-12-15 | resnet50_baseline.yaml | v1 | + full fine-tune, 12 epochs | 0.788 (inflated, see note) | 0.703 | 0.565 | 0.571 | 0.382 | 15 classes; val leaks by time, so val is optimistic |
-| 3 | TBD | resnet50_baseline_v2.yaml | v2 | same model, leak-free val, empty is a class | TBD | TBD | TBD | TBD | TBD | |
+| 3 | 2026-12-15 | resnet50_baseline_v2.yaml | v2 | same model, leak-free val, empty is a 16th class | 0.640 | 0.659 | 0.525 | 0.535 | 0.358 | **reference baseline for Phase 3**; animals only: test_unseen top-1 0.553, macro-F1 0.362 |
+| 4 | TBD | p3_balanced_sampler.yaml | v2 | class-balanced sampling | TBD | TBD | TBD | TBD | TBD | |
+| 5 | TBD | p3_grayscale_aug.yaml | v2 | random grayscale p=0.3 | TBD | TBD | TBD | TBD | TBD | |
+| 6 | TBD | p3_convnext_tiny.yaml | v2 | ConvNeXt-Tiny backbone | TBD | TBD | TBD | TBD | TBD | |
 
 ## Run 2 notes (ResNet-50 baseline, splits v1)
 
@@ -34,3 +37,19 @@ Top-1 and macro-F1 are on labelled images of the classes the model was trained o
 - **Empty frames cannot be filtered by confidence:** mean top-class confidence was 0.72 on empty frames vs 0.81 on
   animal frames (test_unseen), too close to threshold.
 - Training time on the T4: about 95 s per probe epoch and 113 s per fine-tune epoch.
+
+## Run 3 notes (ResNet-50 baseline, splits v2)
+
+- **Validation is now honest.** Val top-1 0.737 vs test_seen 0.659 (gap 8 points, down from 17 with the leaky v1 val).
+- **Run 3 is the reference for every Phase 3 ablation:** test_unseen top-1 0.535, macro-F1 0.358 (16 classes).
+- **Why it's lower than run 2 (0.571 / 0.382):** v2 also scores 1,778 empty frames as a class (empty F1 0.31 on
+  test_unseen), and the model now labels 5.6% of animal images "empty" (1,201 of 21,488). On animal images only,
+  top-1 is 0.553 vs 0.571 and macro-F1 over animal classes 0.362 vs 0.382. Rows 2 and 3 are not directly comparable;
+  row 3 is the honest one.
+- **Empty is the hardest new class:** recall 0.41 at seen cameras, 0.31 at unseen. Empties are mostly predicted as
+  rabbit (19%), opossum (18%) or squirrel (13%). A detector stage (MegaDetector) is still the likely fix.
+- **The opossum fallback weakened** at unseen cameras: rodent → opossum 66% (was 90%), rabbit → opossum 20% (was
+  35%). Skunk → opossum stayed at 34%.
+- **Night still beats day:** test_unseen 0.560 at night vs 0.501 by day (timestamp).
+- **Overfitting is clear:** val loss was lowest after fine-tune epoch 1 (0.874) and rose to 1.239 by epoch 12, while
+  val macro-F1 crept up to its best at epoch 9 (0.640). Train accuracy reached 0.967.

@@ -4,7 +4,7 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Lucas11223/cameragenie/blob/main/notebooks/00_colab_setup.ipynb)
 
-> Status: first ResNet-50 baseline run done; re-run on leak-free splits v2 next (Phase 2).
+> Status: Phase 2 done (leak-free ResNet-50 baseline). Phase 3 ablations next.
 
 Camera traps produce millions of images, and most of the work for ecologists is sorting them. Models trained on one set of
 cameras often fail on new ones because they learn the background instead of the animal. CameraGenie trains a classifier
@@ -16,13 +16,14 @@ on the [CCT20](https://beerys.github.io/CaltechCameraTraps/) benchmark (Caltech 
 | Model | Splits | Test, seen cameras: top-1 / macro-F1 | Test, unseen cameras: top-1 / macro-F1 |
 |---|---|---|---|
 | ResNet-50 baseline (probe + fine-tune) | v1 | 0.703 / 0.565 | 0.571 / 0.382 |
-| ResNet-50 baseline | v2 | TBD | TBD |
+| **ResNet-50 baseline (reference)** | v2 | 0.659 / 0.525 | 0.535 / 0.358 |
 | Best model | v2 | TBD | TBD |
 
-At unseen cameras top-1 drops 13 points and macro-F1 drops 0.18. The model falls back to "opossum", the largest class,
-for rodents (90%), rabbits (35%) and skunks (34%).
+v2 is the honest baseline: its validation set no longer leaks, and it also scores empty frames as a 16th class, so
+its numbers are lower than v1. At unseen cameras top-1 drops 12 points and macro-F1 drops 0.17 vs seen cameras.
+The model still falls back to "opossum", the largest class, for rodents (66%) and skunks (34%).
 
-![Confusion matrix, unseen cameras](results/resnet50_baseline/confusion_test_unseen.png)
+![Confusion matrix, unseen cameras](results/resnet50_baseline_v2/confusion_test_unseen.png)
 
 ## Dataset at a glance (from the metadata)
 

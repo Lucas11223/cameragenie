@@ -1,0 +1,28 @@
+# Phase 3 ablation: ConvNeXt-Tiny backbone (ImageNet-22k pretrained, fine-tuned on 1k) instead of ResNet-50
+# One change vs resnet50_baseline_v2. Splits v2.
+name: p3_convnext_tiny
+model: convnext_tiny.fb_in22k_ft_in1k
+pretrained: true
+img_size: 224
+batch_size: 64
+num_workers: 2
+weight_decay: 0.05
+amp: true
+seed: 42
+select_by: val_macro_f1
+# Stage 1: linear probe (backbone frozen)
+probe_epochs: 3
+probe_lr: 0.001
+# Stage 2: full fine-tune from the best probe weights
+finetune_epochs: 12
+finetune_lr: 0.0001
+# Phase 3 knobs (leave off for the baseline)
+sampler: null          # "balanced" = class-balanced sampling
+loss: ce               # "weighted_ce" = inverse-frequency class weights
+label_smoothing: 0.0
+augment:
+  random_resized_crop: true
+  crop_scale_min: 0.5
+  hflip: true
+  color_jitter: 0.2
+  random_grayscale: 0.0  # e.g. 0.2 to mimic IR night shots
