@@ -1,0 +1,21 @@
+{
+  "images": 57786,
+  "locations": 20,
+  "sequences": 22699,
+  "classes": 16,
+  "pct_empty": 6.9,
+  "pct_night_by_timestamp": 53.6,
+  "train_largest_class": [
+    "opossum",
+    2742
+  ],
+  "train_classes_under_50": [
+    "empty",
+    "deer",
+    "badger",
+    "fox"
+  ],
+  "classes_absent_from_train": [
+    "empty"
+  ]
+}

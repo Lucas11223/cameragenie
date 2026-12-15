@@ -4,12 +4,12 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Lucas11223/cameragenie/blob/main/notebooks/00_colab_setup.ipynb)
 
-> Status: **Phase 0 (setup) complete**, Phase 1 (data and EDA) next. Results below are placeholders until real runs exist.
+> Status: Phase 0 done; Phase 1 metadata EDA done; Phase 2 baseline code ready to run on Colab. Results below are placeholders until real runs exist.
 
 Camera traps produce millions of images, and most of the work for ecologists is sorting them. Models trained on one set of
 cameras often fail on new ones because they learn the background instead of the animal. CameraGenie trains a classifier
-on the [CCT20](https://beerys.github.io/CaltechCameraTraps/) benchmark (Caltech Camera Traps, 20 locations, 15 species
-plus empty and car), and measures how much accuracy drops at unseen locations, at night, and on small or occluded animals.
+on the [CCT20](https://beerys.github.io/CaltechCameraTraps/) benchmark (Caltech Camera Traps, 57,786 images, 20 locations,
+14 animal classes plus car and empty), and measures how much accuracy drops at unseen locations, at night, and on small or occluded animals.
 
 ## Results (placeholders, filled in from `results.md`)
 
@@ -18,6 +18,13 @@ plus empty and car), and measures how much accuracy drops at unseen locations, a
 | ResNet-50 baseline | TBD | TBD |
 | Best model | TBD | TBD |
 
+## Dataset at a glance (from the metadata)
+
+![Training images per class](results/figures/class_counts_train.png)
+
+Heavy imbalance (2,742 opossum vs 3 badger training images), and no empty frames in the training split even though
+7.6% of unseen-location test images are empty. See [docs/DECISIONS.md](docs/DECISIONS.md).
+
 ## Repo layout
 
 ```
@@ -25,11 +32,17 @@ configs/                 one YAML per experiment
 src/cameragenie/
   splits.py              location-based splits from CCT20 metadata (+ burst-leak fix)
   train.py               training loop, mixed precision, checkpoint/resume
+  data.py                Dataset, transforms, balanced sampler, one-off 320px resize
+  slices.py              night (IR pixels / timestamp), empty, small and edge-touching animals
+  eda.py                 class/location/slice statistics and figures
+  train_cct20.py         Phase 2+: linear probe -> fine-tune -> evaluate every split
+  evaluate.py            top-1, macro-F1, per-class table, confusion matrix, slice table
   sanity.py              Phase 0 ResNet-18 sanity check
   config.py, utils.py    config loading, seeding, device
-  data.py, evaluate.py, slices.py, crop.py   (coming in Phases 1-4)
 notebooks/
   00_colab_setup.ipynb   mount Drive, install, GPU check, sanity run, data download
+  01_eda.ipynb           EDA + IR-vs-timestamp check + example images
+  02_train_colab.ipynb   train + evaluate a config (resumes after disconnects)
 scripts/download_cct20.sh
 results/                 metrics JSON and figures (committed)
 tests/                   pytest: no split leakage, checkpoint resume

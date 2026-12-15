@@ -17,13 +17,43 @@ Running log of choices and why, to turn into the README and resume bullets later
   splits and no unseen location appears in a seen split.
 - **Drop multi-label images** (78 images with 2+ different species, 0.13% of the data) because this is a
   single-label classifier.
-- **Keep `car` and `empty` as classes** (16 total) for now. Revisit in Phase 3/4: the empty-frame false-positive rate
-  is one of the failure-analysis slices.
+- **Keep `car` as a class.** (`empty` was revisited in Phase 1, below.)
 - **Repo made public in Phase 0** so Colab can clone it without a token (no secrets or data are committed).
 
 ## Resume bullet (draft, placeholders)
 
 CameraGenie: Camera-Trap Species Classifier (Python, PyTorch) | In progress
-- Building a transfer-learning classifier (ResNet/EfficientNet) for 15 species on 57k Caltech camera-trap images, with
+- Building a transfer-learning classifier (ResNet/EfficientNet) for 14 species on 57k Caltech camera-trap images, with
   location-based splits to test on unseen cameras; found and removed burst leakage between the benchmark's official
   train and validation splits.
+
+## 2026-12-15 · Phase 1 (data and EDA)
+
+Facts from the CCT20 metadata (`results/eda/`): 57,786 images after cleaning, 20 camera locations,
+22,699 sequences (median 3 frames), 16 categories. 53.6% of images are timestamped between 19:00 and 06:00.
+
+- **`empty` has zero training images.** CCT20's train split contains no empty frames, but empties are 7.5% of
+  test_seen, 7.6% of test_unseen and 31% of val. Decision: the classifier covers the **15 classes present in train**
+  (14 animals + car). Empty frames are kept in the prediction files and reported separately (how confident the model
+  is on them). Detecting empties is a Phase 3 job for MegaDetector, which mirrors real camera-trap pipelines
+  (detector first, species classifier second).
+- **Three classes are too rare to learn**: fox (5 training images), badger (3), deer (45). Kept in, expected near-zero
+  recall, stated in the results. Macro-F1 is computed over the classes present in each evaluated split.
+- **Severe imbalance**: opossum 2,742 vs badger 3 training images. Balanced sampling and class-weighted loss are
+  Phase 3 ablations (config knobs `sampler`, `loss`).
+- **Night detection**: grayscale (IR) is detected from pixels as mean R/G/B channel difference < 2. On a 2.2k-image
+  sample the value was bimodal (≈0 for grayscale, >3 for colour). Timestamp-night and grayscale disagreed on 16% of
+  that sample (grayscale images at daytime hours and vice versa), so slices use pixels, with timestamps as a
+  cross-check. The sample was the first images in the archive, not random; `01_eda.ipynb` repeats it on a random 3k.
+- **Small / occluded animals**: 33.8% of boxed images have the largest box under 2% of the frame; 15.4% have a box
+  touching the image edge.
+- **Resize once to 320px** (short side) for training: Colab has 2 CPU cores and decoding 1024px JPEGs is the
+  bottleneck. The resized set (~2 GB) is kept as `cct20_320.tar` on Drive.
+
+## 2026-12-15 · Phase 2 (baseline code, not yet run)
+
+- ResNet-50 with torchvision ImageNet weights (`resnet50.tv_in1k` via timm), 224px, AdamW (weight decay 0.05),
+  cosine LR, mixed precision, batch 64.
+- Stage 1 linear probe: 3 epochs, LR 1e-3, backbone frozen. Stage 2 full fine-tune: 12 epochs, LR 1e-4, starting
+  from the best probe weights.
+- Best epoch chosen by **val macro-F1** (seen-location val). Unseen-location splits are never used for selection.

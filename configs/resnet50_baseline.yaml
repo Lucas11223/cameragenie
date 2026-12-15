@@ -1,24 +1,29 @@
-# Phase 2 baseline (draft; used once train_cct20 lands in Phase 2).
+# Phase 2 baseline: ResNet-50 (torchvision ImageNet weights via timm),
+# linear probe then full fine-tune. Classes = every category seen in train
+# (15; 'empty' has no training images, see docs/DECISIONS.md).
 name: resnet50_baseline
-model: resnet50            # timm / torchvision name
+model: resnet50.tv_in1k
 pretrained: true
 img_size: 224
 batch_size: 64
 num_workers: 2
-optimizer: adamw
 weight_decay: 0.05
 amp: true
 seed: 42
+select_by: val_macro_f1
 # Stage 1: linear probe (backbone frozen)
 probe_epochs: 3
 probe_lr: 0.001
-# Stage 2: full fine-tune
+# Stage 2: full fine-tune from the best probe weights
 finetune_epochs: 12
 finetune_lr: 0.0001
-scheduler: cosine
-select_best_by: val_macro_f1
+# Phase 3 knobs (leave off for the baseline)
+sampler: null          # "balanced" = class-balanced sampling
+loss: ce               # "weighted_ce" = inverse-frequency class weights
+label_smoothing: 0.0
 augment:
   random_resized_crop: true
+  crop_scale_min: 0.5
   hflip: true
   color_jitter: 0.2
-  random_grayscale: 0.0     # Phase 3 night-robustness ablation
+  random_grayscale: 0.0  # e.g. 0.2 to mimic IR night shots

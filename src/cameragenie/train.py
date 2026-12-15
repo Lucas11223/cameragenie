@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import torch
 from torch import nn
@@ -121,21 +121,28 @@ def fit(
     scheduler: Any | None = None,
     use_amp: bool = True,
     resume: bool = True,
+    val_metrics: Callable[[torch.Tensor, torch.Tensor], dict[str, float]] | None = None,
+    select_by: str | None = None,
 ) -> list[dict[str, float]]:
     """Train for `epochs`, saving `last.pt` every epoch and resuming from it.
 
     `ckpt_dir` should be on Google Drive in Colab so it survives disconnects.
+    If `select_by` names a validation metric (e.g. "val_macro_f1"), the weights
+    of the best epoch so far are also saved to `best.pt`.
+    Labels of -1 (e.g. "empty" when it is not a training class) are ignored
+    in validation accuracy; give the criterion ignore_index=-1 as well.
     """
     ckpt_dir = Path(ckpt_dir)
     last_path = ckpt_dir / "last.pt"
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp and device.type == "cuda")
     model.to(device)
 
-    start_epoch, history = 0, []
+    start_epoch, history, best = 0, [], float("-inf")
     if resume and last_path.exists():
         ckpt = load_checkpoint(last_path, model, optimizer, scheduler, scaler, map_location=device)
         start_epoch = ckpt["epoch"] + 1
         history = ckpt.get("history", [])
+        best = ckpt.get("best", best)
         print(f"Resumed from {last_path} at epoch {start_epoch}")
 
     for epoch in range(start_epoch, epochs):
@@ -146,13 +153,21 @@ def fit(
                                     device, scaler, use_amp).items()})
         if val_loader is not None:
             logits, labels = predict(model, val_loader, device, use_amp)
-            row["val_loss"] = criterion(logits, labels).item()
-            row["val_acc"] = (logits.argmax(1) == labels).float().mean().item()
+            keep = labels >= 0
+            row["val_loss"] = criterion(logits[keep], labels[keep]).item()
+            row["val_acc"] = (logits[keep].argmax(1) == labels[keep]).float().mean().item()
+            if val_metrics is not None:
+                row.update({f"val_{k}": v for k, v in val_metrics(logits[keep], labels[keep]).items()})
         if scheduler is not None:
             scheduler.step()
         row["seconds"] = round(time.time() - t0, 1)
         history.append(row)
         print({k: round(v, 4) if isinstance(v, float) else v for k, v in row.items()})
+        if select_by and row.get(select_by, float("-inf")) > best:
+            best = row[select_by]
+            save_checkpoint(ckpt_dir / "best.pt", {"epoch": epoch, "model": model.state_dict(),
+                                                   select_by: best})
+            print(f"  new best {select_by}={best:.4f} -> best.pt")
         save_checkpoint(last_path, {
             "epoch": epoch,
             "model": model.state_dict(),
@@ -160,5 +175,6 @@ def fit(
             "scheduler": scheduler.state_dict() if scheduler is not None else None,
             "scaler": scaler.state_dict(),
             "history": history,
+            "best": best,
         })
     return history
