@@ -1,0 +1,24 @@
+# Phase 2 baseline (draft; used once train_cct20 lands in Phase 2).
+name: resnet50_baseline
+model: resnet50            # timm / torchvision name
+pretrained: true
+img_size: 224
+batch_size: 64
+num_workers: 2
+optimizer: adamw
+weight_decay: 0.05
+amp: true
+seed: 42
+# Stage 1: linear probe (backbone frozen)
+probe_epochs: 3
+probe_lr: 0.001
+# Stage 2: full fine-tune
+finetune_epochs: 12
+finetune_lr: 0.0001
+scheduler: cosine
+select_best_by: val_macro_f1
+augment:
+  random_resized_crop: true
+  hflip: true
+  color_jitter: 0.2
+  random_grayscale: 0.0     # Phase 3 night-robustness ablation
