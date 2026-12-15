@@ -2,6 +2,8 @@
 
 **A wildlife camera-trap species classifier (PyTorch, transfer learning), evaluated honestly on camera locations it has never seen.**
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Lucas11223/cameragenie/blob/main/notebooks/00_colab_setup.ipynb)
+
 > Status: **Phase 0 (setup) complete**, Phase 1 (data and EDA) next. Results below are placeholders until real runs exist.
 
 Camera traps produce millions of images, and most of the work for ecologists is sorting them. Models trained on one set of

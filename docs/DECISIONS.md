@@ -19,7 +19,7 @@ Running log of choices and why, to turn into the README and resume bullets later
   single-label classifier.
 - **Keep `car` and `empty` as classes** (16 total) for now. Revisit in Phase 3/4: the empty-frame false-positive rate
   is one of the failure-analysis slices.
-- **Repo is private for now**, to be made public in Phase 6.
+- **Repo made public in Phase 0** so Colab can clone it without a token (no secrets or data are committed).
 
 ## Resume bullet (draft, placeholders)
 

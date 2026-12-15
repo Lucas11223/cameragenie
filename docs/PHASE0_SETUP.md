@@ -1,7 +1,7 @@
 # Phase 0: Setup (day 1) and Phase 1 data download
 
 **Goal:** a working repo and a Colab environment that can train a model, save checkpoints to Drive, and resume.
-**You'll have at the end:** this repo cloned in Colab, a ResNet-18 sanity run that wrote `last.pt` to Drive and
+**You'll have at the end:** this repo cloned in Colab (public, so no token needed), a ResNet-18 sanity run that wrote `last.pt` to Drive and
 resumed from it, and CCT20 downloaded to your Drive.
 **Time:** about 1-2 hours, plus 10-20 minutes of unattended download.
 
@@ -34,13 +34,12 @@ resumed from it, and CCT20 downloaded to your Drive.
 
 ## Steps
 
-1. **Open the notebook in Colab.** Go to colab.research.google.com → *GitHub* tab → sign in → pick
-   `Lucas11223/cameragenie` → `notebooks/00_colab_setup.ipynb`. Set *Runtime → Change runtime type → T4 GPU*.
-2. **Add a GitHub token** (needed while the repo is private): GitHub → Settings → Developer settings → Fine-grained
-   tokens → new token with *Contents: read* on `cameragenie`. In Colab, 🔑 Secrets → add `GH_TOKEN`, toggle notebook access.
-3. **Run sections 1-4.** Success looks like: GPU name `Tesla T4`; the sanity run prints one epoch row and
-   `Sanity check finished OK.`; the resume cell prints `Resumed from .../last.pt at epoch 1`.
-   Accuracy will be near chance (the images are random noise); that's expected.
+1. **Open the notebook in Colab:**
+   https://colab.research.google.com/github/Lucas11223/cameragenie/blob/main/notebooks/00_colab_setup.ipynb
+2. **Runtime → Change runtime type → T4 GPU**, then **Runtime → Run all**. Approve the Drive access pop-up.
+3. Success looks like: GPU name `Tesla T4`; the sanity run prints one epoch row and `Sanity check finished OK.`;
+   the resume cell prints `Resumed from .../last.pt at epoch 1`. Accuracy will be near chance (the images are random
+   noise); that's expected. Run all also starts the CCT20 download (section 5), which takes 10-20 minutes.
 4. Record "Phase 0 sanity check passed" with the date in `results.md` (row 0).
 
 ## Phase 1 prep: download CCT20 into Drive
