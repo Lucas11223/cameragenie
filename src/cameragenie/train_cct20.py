@@ -80,11 +80,17 @@ def main(argv: list[str] | None = None) -> dict:
     p.add_argument("--out", default="results")
     p.add_argument("--limit", type=int, default=0, help="debug: use only N images per split")
     p.add_argument("--no-pretrained", action="store_true")
+    p.add_argument("--allow-cpu", action="store_true",
+                   help="train even without a GPU (a full run on CPU takes many hours)")
     a = p.parse_args(argv)
 
     cfg = load_config(a.config)
     seed_everything(int(cfg.get("seed", 42)))
     device = get_device()
+    if device.type == "cpu" and not (a.allow_cpu or a.limit):
+        raise SystemExit("No GPU found. On Colab: Runtime -> Change runtime type -> T4 GPU. "
+                         "If no GPU is offered, the free-tier GPU quota is used up for now; try again later. "
+                         "(Pass --allow-cpu to train on CPU anyway.)")
     name = cfg["name"]
     ckpt_dir = Path(a.ckpt_root) / name
     out_dir = Path(a.out) / name
