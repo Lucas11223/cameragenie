@@ -49,11 +49,40 @@ def ann_dir(tmp_path):
 
 
 def test_build_splits_fixes_leak_and_drops_multilabel(ann_dir):
-    df, report = build_splits(ann_dir)
+    df, report = build_splits(ann_dir, event_gap_min=0)
     assert report["dropped_multilabel"] == 1
     assert report["val_images_moved_to_train"] == 1
     assert "img2" not in set(df["image_id"])
     assert df.set_index("image_id").loc["img3", "split"] == "train"
+    check_no_leakage(df)
+
+
+def _ts_img(i, loc, seq, t):
+    d = _img(i, loc, seq)
+    d["date_captured"] = t
+    return d
+
+
+def test_events_keep_a_visit_in_one_split(tmp_path):
+    # img0 (train) and img1 (cis_val) are 20 s apart at the same camera but have
+    # different seq_ids: one animal visit. They must end up in the same split.
+    _write(tmp_path, "train", [_ts_img(0, 1, "A", "2012-01-01 12:00:00"),
+                               _ts_img(2, 1, "C", "2012-03-01 08:00:00")],
+           [{"id": "a0", "image_id": "img0", "category_id": 1},
+            {"id": "a2", "image_id": "img2", "category_id": 6}])
+    _write(tmp_path, "cis_val", [_ts_img(1, 1, "B", "2012-01-01 12:00:20")],
+           [{"id": "a1", "image_id": "img1", "category_id": 1}])
+    _write(tmp_path, "cis_test", [_ts_img(3, 1, "D", "2012-06-01 12:00:00")],
+           [{"id": "a3", "image_id": "img3", "category_id": 6}])
+    _write(tmp_path, "trans_val", [_ts_img(4, 2, "E", "2012-01-01 12:00:00")],
+           [{"id": "a4", "image_id": "img4", "category_id": 1}])
+    _write(tmp_path, "trans_test", [_ts_img(5, 3, "F", "2012-01-01 12:00:00")],
+           [{"id": "a5", "image_id": "img5", "category_id": 1}])
+    df, report = build_splits(tmp_path, event_gap_min=30)
+    s = df.set_index("image_id")["split"]
+    assert s["img0"] == s["img1"]
+    assert df.set_index("image_id").loc["img0", "event_id"] == df.set_index("image_id").loc["img1", "event_id"]
+    assert s["img3"] == "test_seen"
     check_no_leakage(df)
 
 
@@ -86,5 +115,5 @@ def test_bbox_columns(ann_dir):
 @pytest.mark.skipif(not os.environ.get("CCT20_ANN_DIR"), reason="real CCT20 annotations not available")
 def test_real_cct20_has_no_leakage():
     df, report = build_splits(os.environ["CCT20_ANN_DIR"])
-    check_no_leakage(df)
+    check_no_leakage(df)  # includes: no camera event in two seen splits
     assert len(report["locations_per_split"]["test_unseen"]) == 9

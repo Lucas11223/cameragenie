@@ -4,33 +4,40 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Lucas11223/cameragenie/blob/main/notebooks/00_colab_setup.ipynb)
 
-> Status: Phase 0 done; Phase 1 metadata EDA done; Phase 2 baseline code ready to run on Colab. Results below are placeholders until real runs exist.
+> Status: first ResNet-50 baseline run done; re-run on leak-free splits v2 next (Phase 2).
 
 Camera traps produce millions of images, and most of the work for ecologists is sorting them. Models trained on one set of
 cameras often fail on new ones because they learn the background instead of the animal. CameraGenie trains a classifier
 on the [CCT20](https://beerys.github.io/CaltechCameraTraps/) benchmark (Caltech Camera Traps, 57,786 images, 20 locations,
 14 animal classes plus car and empty), and measures how much accuracy drops at unseen locations, at night, and on small or occluded animals.
 
-## Results (placeholders, filled in from `results.md`)
+## Results so far (full log in [results.md](results.md))
 
-| Model | Test (seen locations) top-1 / macro-F1 | Test (unseen locations) top-1 / macro-F1 |
-|---|---|---|
-| ResNet-50 baseline | TBD | TBD |
-| Best model | TBD | TBD |
+| Model | Splits | Test, seen cameras: top-1 / macro-F1 | Test, unseen cameras: top-1 / macro-F1 |
+|---|---|---|---|
+| ResNet-50 baseline (probe + fine-tune) | v1 | 0.703 / 0.565 | 0.571 / 0.382 |
+| ResNet-50 baseline | v2 | TBD | TBD |
+| Best model | v2 | TBD | TBD |
+
+At unseen cameras top-1 drops 13 points and macro-F1 drops 0.18. The model falls back to "opossum", the largest class,
+for rodents (90%), rabbits (35%) and skunks (34%).
+
+![Confusion matrix, unseen cameras](results/resnet50_baseline/confusion_test_unseen.png)
 
 ## Dataset at a glance (from the metadata)
 
 ![Training images per class](results/figures/class_counts_train.png)
 
-Heavy imbalance (2,742 opossum vs 3 badger training images), and no empty frames in the training split even though
-7.6% of unseen-location test images are empty. See [docs/DECISIONS.md](docs/DECISIONS.md).
+Heavy imbalance (2,796 opossum vs 3 badger training images in splits v2). The official splits had two leaks, both
+fixed: shared bursts between train and val, and single animal visits split across train and val (40% of val images
+were within 60 s of a training image). See [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Repo layout
 
 ```
 configs/                 one YAML per experiment
 src/cameragenie/
-  splits.py              location-based splits from CCT20 metadata (+ burst-leak fix)
+  splits.py              location-based splits; burst and camera-event leak fixes (v2)
   train.py               training loop, mixed precision, checkpoint/resume
   data.py                Dataset, transforms, balanced sampler, one-off 320px resize
   slices.py              night (IR pixels / timestamp), empty, small and edge-touching animals
@@ -73,6 +80,6 @@ USGS and NPS. Beery, Van Horn and Perona, *Recognition in Terra Incognita*, ECCV
 
 ## Limitations
 
-To be written with real results. Known from the start: CCT20 covers the American Southwest, so species and habitats
-differ from Ontario; the official splits contain burst leakage between train and validation, which this repo removes
-(see [docs/DECISIONS.md](docs/DECISIONS.md)).
+To be finished with final results. Known so far: CCT20 covers the American Southwest, so species and habitats differ
+from Ontario; fox, badger and deer have 3-30 training images and are not learnable; the v1 numbers were selected on a
+leaky val (fixed in v2, see [docs/DECISIONS.md](docs/DECISIONS.md)).

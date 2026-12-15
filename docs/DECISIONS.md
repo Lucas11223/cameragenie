@@ -65,3 +65,23 @@ Facts from the CCT20 metadata (`results/eda/`): 57,786 images after cleaning, 20
 - Stage 1 linear probe: 3 epochs, LR 1e-3, backbone frozen. Stage 2 full fine-tune: 12 epochs, LR 1e-4, starting
   from the best probe weights.
 - Best epoch chosen by **val macro-F1** (seen-location val). Unseen-location splits are never used for selection.
+
+## 2026-12-15 · Run 2 evaluated (ResNet-50 baseline, splits v1)
+
+Results: test_seen top-1 0.703 / macro-F1 0.565; test_unseen top-1 0.571 / macro-F1 0.382. Full notes in `results.md`.
+
+- **Found a second leak, in validation.** Val scored 0.876 top-1 but test_seen only 0.703 at the same cameras.
+  Measuring time gaps showed why: 40.2% of val images were within 60 s of a training image at the same camera
+  (median gap 12 minutes). One animal visit triggers several sequences, and CCT20's seq_ids don't always match the
+  bursts in time, so the burst fix alone missed it. Official test_seen is clean (median gap 19 days, 0.1% within 30
+  minutes). The test numbers above stand; only model selection was biased.
+- **Splits v2 (default from now on).** Images at a seen camera are joined into an event when consecutive images are
+  at most 30 minutes apart or share a seq_id (union-find). Each event goes wholly to the split with most of its
+  images (9 test_seen images moved to train). A fresh val is a random 15% of train+val events (seed 0). After the
+  fix, 0% of val images are within 30 minutes of a training image. A test enforces that no event spans two splits.
+- **Consequence: `empty` is now trainable.** The official val held 995 empty frames; redrawing val by events moves
+  801 of them into train. The v2 model has 16 classes and can predict "empty" directly, which makes the empty-frame
+  analysis a real measurement instead of a confidence proxy.
+- v2 sizes: train 14,450, val 2,551, test_seen 15,855, val_unseen 1,664, test_unseen 23,266.
+- **Next: run 3** re-trains the same baseline on v2 (`configs/resnet50_baseline_v2.yaml`, new checkpoint folder) so
+  every Phase 3 ablation compares against a baseline selected on a leak-free val.

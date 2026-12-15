@@ -47,7 +47,7 @@ def plot_class_counts(ct: pd.DataFrame, path: Path) -> None:
     tr.plot.barh(ax=ax, color="#4c72b0")
     ax.set_xscale("log")
     ax.set_xlabel("training images (log scale)")
-    ax.set_title("CCT20 training images per class: heavy imbalance, no 'empty' in train")
+    ax.set_title("CCT20 training images per class: heavy imbalance")
     for i, v in enumerate(tr):
         ax.text(v * 1.05, i, str(v), va="center", fontsize=8)
     fig.tight_layout()

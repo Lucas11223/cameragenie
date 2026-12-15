@@ -1,0 +1,781 @@
+{
+  "name": "resnet50_baseline",
+  "config": {
+    "name": "resnet50_baseline",
+    "model": "resnet50.tv_in1k",
+    "pretrained": true,
+    "img_size": 224,
+    "batch_size": 64,
+    "num_workers": 2,
+    "weight_decay": 0.05,
+    "amp": true,
+    "seed": 42,
+    "select_by": "val_macro_f1",
+    "probe_epochs": 3,
+    "probe_lr": 0.001,
+    "finetune_epochs": 12,
+    "finetune_lr": 0.0001,
+    "sampler": null,
+    "loss": "ce",
+    "label_smoothing": 0.0,
+    "augment": {
+      "random_resized_crop": true,
+      "crop_scale_min": 0.5,
+      "hflip": true,
+      "color_jitter": 0.2,
+      "random_grayscale": 0.0
+    }
+  },
+  "classes": [
+    "badger",
+    "bird",
+    "bobcat",
+    "car",
+    "cat",
+    "coyote",
+    "deer",
+    "dog",
+    "fox",
+    "opossum",
+    "rabbit",
+    "raccoon",
+    "rodent",
+    "skunk",
+    "squirrel"
+  ],
+  "splits": {
+    "val": {
+      "top1": 0.8756196484903109,
+      "macro_f1": 0.7880815036215764,
+      "n": 2219,
+      "per_class": [
+        {
+          "class": "opossum",
+          "precision": 0.8993,
+          "recall": 0.8481,
+          "f1": 0.873,
+          "support": 474
+        },
+        {
+          "class": "rabbit",
+          "precision": 0.8814,
+          "recall": 0.9286,
+          "f1": 0.9043,
+          "support": 392
+        },
+        {
+          "class": "coyote",
+          "precision": 0.9514,
+          "recall": 0.9109,
+          "f1": 0.9307,
+          "support": 258
+        },
+        {
+          "class": "squirrel",
+          "precision": 0.9286,
+          "recall": 0.8878,
+          "f1": 0.9077,
+          "support": 205
+        },
+        {
+          "class": "cat",
+          "precision": 0.8636,
+          "recall": 0.9048,
+          "f1": 0.8837,
+          "support": 189
+        },
+        {
+          "class": "raccoon",
+          "precision": 0.7113,
+          "recall": 0.8364,
+          "f1": 0.7688,
+          "support": 165
+        },
+        {
+          "class": "bobcat",
+          "precision": 0.7708,
+          "recall": 0.7708,
+          "f1": 0.7708,
+          "support": 144
+        },
+        {
+          "class": "rodent",
+          "precision": 0.922,
+          "recall": 0.963,
+          "f1": 0.942,
+          "support": 135
+        },
+        {
+          "class": "dog",
+          "precision": 0.906,
+          "recall": 0.8346,
+          "f1": 0.8689,
+          "support": 127
+        },
+        {
+          "class": "bird",
+          "precision": 0.8448,
+          "recall": 0.8167,
+          "f1": 0.8305,
+          "support": 60
+        },
+        {
+          "class": "car",
+          "precision": 1.0,
+          "recall": 0.9756,
+          "f1": 0.9877,
+          "support": 41
+        },
+        {
+          "class": "skunk",
+          "precision": 0.625,
+          "recall": 0.5357,
+          "f1": 0.5769,
+          "support": 28
+        },
+        {
+          "class": "badger",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        }
+      ],
+      "slices": [
+        {
+          "slice": "is_night_ts",
+          "value": true,
+          "n": 1210,
+          "top1": 0.8628
+        },
+        {
+          "slice": "is_night_ts",
+          "value": false,
+          "n": 1009,
+          "top1": 0.891
+        },
+        {
+          "slice": "is_small",
+          "value": true,
+          "n": 582,
+          "top1": 0.8729
+        },
+        {
+          "slice": "is_small",
+          "value": false,
+          "n": 1637,
+          "top1": 0.8766
+        },
+        {
+          "slice": "is_edge",
+          "value": true,
+          "n": 211,
+          "top1": 0.891
+        },
+        {
+          "slice": "is_edge",
+          "value": false,
+          "n": 2008,
+          "top1": 0.874
+        }
+      ],
+      "empty": {
+        "n_empty": 995,
+        "mean_conf_empty": 0.8398109674453735,
+        "mean_conf_animal": 0.9288954734802246,
+        "empty_pred_top_classes": {
+          "squirrel": 0.247,
+          "rabbit": 0.165,
+          "bobcat": 0.14
+        }
+      }
+    },
+    "val_unseen": {
+      "top1": 0.36618839675608233,
+      "macro_f1": 0.2921802577355908,
+      "n": 1603,
+      "per_class": [
+        {
+          "class": "bobcat",
+          "precision": 0.6228,
+          "recall": 0.1935,
+          "f1": 0.2952,
+          "support": 734
+        },
+        {
+          "class": "opossum",
+          "precision": 0.6547,
+          "recall": 0.6577,
+          "f1": 0.6562,
+          "support": 444
+        },
+        {
+          "class": "raccoon",
+          "precision": 0.6711,
+          "recall": 0.3953,
+          "f1": 0.4976,
+          "support": 129
+        },
+        {
+          "class": "dog",
+          "precision": 0.0722,
+          "recall": 0.1458,
+          "f1": 0.0966,
+          "support": 96
+        },
+        {
+          "class": "cat",
+          "precision": 0.1514,
+          "recall": 0.4583,
+          "f1": 0.2276,
+          "support": 72
+        },
+        {
+          "class": "skunk",
+          "precision": 0.4651,
+          "recall": 0.6349,
+          "f1": 0.5369,
+          "support": 63
+        },
+        {
+          "class": "coyote",
+          "precision": 0.3429,
+          "recall": 0.2449,
+          "f1": 0.2857,
+          "support": 49
+        },
+        {
+          "class": "rabbit",
+          "precision": 0.0179,
+          "recall": 0.3333,
+          "f1": 0.0339,
+          "support": 9
+        },
+        {
+          "class": "bird",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 7
+        }
+      ],
+      "slices": [
+        {
+          "slice": "is_night_ts",
+          "value": true,
+          "n": 842,
+          "top1": 0.4857
+        },
+        {
+          "slice": "is_night_ts",
+          "value": false,
+          "n": 761,
+          "top1": 0.2339
+        },
+        {
+          "slice": "is_small",
+          "value": true,
+          "n": 919,
+          "top1": 0.3787
+        },
+        {
+          "slice": "is_small",
+          "value": false,
+          "n": 684,
+          "top1": 0.3494
+        },
+        {
+          "slice": "is_edge",
+          "value": true,
+          "n": 129,
+          "top1": 0.1628
+        },
+        {
+          "slice": "is_edge",
+          "value": false,
+          "n": 1474,
+          "top1": 0.384
+        }
+      ],
+      "empty": {
+        "n_empty": 61,
+        "mean_conf_empty": 0.6351392269134521,
+        "mean_conf_animal": 0.7064521908760071,
+        "empty_pred_top_classes": {
+          "squirrel": 0.328,
+          "car": 0.164,
+          "rabbit": 0.164
+        }
+      }
+    },
+    "test_seen": {
+      "top1": 0.7031271336883791,
+      "macro_f1": 0.5645638929894791,
+      "n": 14646,
+      "per_class": [
+        {
+          "class": "opossum",
+          "precision": 0.8703,
+          "recall": 0.7902,
+          "f1": 0.8283,
+          "support": 4524
+        },
+        {
+          "class": "rabbit",
+          "precision": 0.6142,
+          "recall": 0.6767,
+          "f1": 0.6439,
+          "support": 1757
+        },
+        {
+          "class": "cat",
+          "precision": 0.6543,
+          "recall": 0.6471,
+          "f1": 0.6506,
+          "support": 1632
+        },
+        {
+          "class": "coyote",
+          "precision": 0.6958,
+          "recall": 0.6538,
+          "f1": 0.6742,
+          "support": 1326
+        },
+        {
+          "class": "raccoon",
+          "precision": 0.5285,
+          "recall": 0.7975,
+          "f1": 0.6357,
+          "support": 1047
+        },
+        {
+          "class": "bobcat",
+          "precision": 0.5517,
+          "recall": 0.738,
+          "f1": 0.6314,
+          "support": 897
+        },
+        {
+          "class": "dog",
+          "precision": 0.6823,
+          "recall": 0.4828,
+          "f1": 0.5655,
+          "support": 845
+        },
+        {
+          "class": "car",
+          "precision": 0.9774,
+          "recall": 0.9861,
+          "f1": 0.9817,
+          "support": 791
+        },
+        {
+          "class": "squirrel",
+          "precision": 0.5519,
+          "recall": 0.4522,
+          "f1": 0.4971,
+          "support": 659
+        },
+        {
+          "class": "bird",
+          "precision": 0.5477,
+          "recall": 0.541,
+          "f1": 0.5443,
+          "support": 573
+        },
+        {
+          "class": "rodent",
+          "precision": 0.6536,
+          "recall": 0.4292,
+          "f1": 0.5181,
+          "support": 233
+        },
+        {
+          "class": "skunk",
+          "precision": 0.6651,
+          "recall": 0.7165,
+          "f1": 0.6898,
+          "support": 194
+        },
+        {
+          "class": "deer",
+          "precision": 0.8061,
+          "recall": 0.4877,
+          "f1": 0.6077,
+          "support": 162
+        },
+        {
+          "class": "badger",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 4
+        },
+        {
+          "class": "fox",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2
+        }
+      ],
+      "slices": [
+        {
+          "slice": "is_night_ts",
+          "value": true,
+          "n": 7980,
+          "top1": 0.7579
+        },
+        {
+          "slice": "is_night_ts",
+          "value": false,
+          "n": 6666,
+          "top1": 0.6376
+        },
+        {
+          "slice": "is_small",
+          "value": true,
+          "n": 3703,
+          "top1": 0.6638
+        },
+        {
+          "slice": "is_small",
+          "value": false,
+          "n": 10943,
+          "top1": 0.7164
+        },
+        {
+          "slice": "is_edge",
+          "value": true,
+          "n": 1756,
+          "top1": 0.7528
+        },
+        {
+          "slice": "is_edge",
+          "value": false,
+          "n": 12890,
+          "top1": 0.6964
+        }
+      ],
+      "empty": {
+        "n_empty": 1180,
+        "mean_conf_empty": 0.7661281824111938,
+        "mean_conf_animal": 0.8688364028930664,
+        "empty_pred_top_classes": {
+          "bobcat": 0.193,
+          "rabbit": 0.147,
+          "squirrel": 0.134
+        }
+      }
+    },
+    "test_unseen": {
+      "top1": 0.5707371556217423,
+      "macro_f1": 0.38204905190336397,
+      "n": 21488,
+      "per_class": [
+        {
+          "class": "opossum",
+          "precision": 0.6045,
+          "recall": 0.8392,
+          "f1": 0.7028,
+          "support": 5504
+        },
+        {
+          "class": "raccoon",
+          "precision": 0.819,
+          "recall": 0.5551,
+          "f1": 0.6617,
+          "support": 5469
+        },
+        {
+          "class": "bobcat",
+          "precision": 0.5984,
+          "recall": 0.2207,
+          "f1": 0.3225,
+          "support": 2329
+        },
+        {
+          "class": "coyote",
+          "precision": 0.5549,
+          "recall": 0.4064,
+          "f1": 0.4692,
+          "support": 2249
+        },
+        {
+          "class": "cat",
+          "precision": 0.3772,
+          "recall": 0.3378,
+          "f1": 0.3564,
+          "support": 1418
+        },
+        {
+          "class": "car",
+          "precision": 0.9124,
+          "recall": 0.9551,
+          "f1": 0.9333,
+          "support": 1113
+        },
+        {
+          "class": "squirrel",
+          "precision": 0.4626,
+          "recall": 0.601,
+          "f1": 0.5228,
+          "support": 1050
+        },
+        {
+          "class": "dog",
+          "precision": 0.4808,
+          "recall": 0.5349,
+          "f1": 0.5064,
+          "support": 888
+        },
+        {
+          "class": "rabbit",
+          "precision": 0.1509,
+          "recall": 0.3511,
+          "f1": 0.2111,
+          "support": 843
+        },
+        {
+          "class": "skunk",
+          "precision": 0.3396,
+          "recall": 0.6067,
+          "f1": 0.4354,
+          "support": 328
+        },
+        {
+          "class": "bird",
+          "precision": 0.1207,
+          "recall": 0.1562,
+          "f1": 0.1362,
+          "support": 224
+        },
+        {
+          "class": "rodent",
+          "precision": 0.375,
+          "recall": 0.0517,
+          "f1": 0.0909,
+          "support": 58
+        },
+        {
+          "class": "badger",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 14
+        },
+        {
+          "class": "fox",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 1
+        }
+      ],
+      "slices": [
+        {
+          "slice": "is_night_ts",
+          "value": true,
+          "n": 12835,
+          "top1": 0.6004
+        },
+        {
+          "slice": "is_night_ts",
+          "value": false,
+          "n": 8653,
+          "top1": 0.5268
+        },
+        {
+          "slice": "is_small",
+          "value": true,
+          "n": 6294,
+          "top1": 0.5961
+        },
+        {
+          "slice": "is_small",
+          "value": false,
+          "n": 15194,
+          "top1": 0.5602
+        },
+        {
+          "slice": "is_edge",
+          "value": true,
+          "n": 3176,
+          "top1": 0.5598
+        },
+        {
+          "slice": "is_edge",
+          "value": false,
+          "n": 18312,
+          "top1": 0.5726
+        }
+      ],
+      "empty": {
+        "n_empty": 1778,
+        "mean_conf_empty": 0.7240858674049377,
+        "mean_conf_animal": 0.8107704520225525,
+        "empty_pred_top_classes": {
+          "opossum": 0.281,
+          "squirrel": 0.222,
+          "rabbit": 0.213
+        }
+      }
+    }
+  },
+  "history": {
+    "probe": [
+      {
+        "epoch": 0,
+        "train_loss": 1.3489859256633492,
+        "train_acc": 0.5497093023255814,
+        "val_loss": 1.1465169191360474,
+        "val_acc": 0.613789975643158,
+        "val_macro_f1": 0.5209424743037665,
+        "val_top1": 0.6137899954934656,
+        "seconds": 97.8
+      },
+      {
+        "epoch": 1,
+        "train_loss": 1.0569692608922028,
+        "train_acc": 0.6401889534883721,
+        "val_loss": 1.0835449695587158,
+        "val_acc": 0.6340693831443787,
+        "val_macro_f1": 0.5424447251972188,
+        "val_top1": 0.6340694006309149,
+        "seconds": 95.9
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.9860483355300371,
+        "train_acc": 0.6619186046511628,
+        "val_loss": 1.0470713376998901,
+        "val_acc": 0.6502929329872131,
+        "val_macro_f1": 0.5541067247229161,
+        "val_top1": 0.6502929247408743,
+        "seconds": 94.9
+      }
+    ],
+    "finetune": [
+      {
+        "epoch": 0,
+        "train_loss": 0.6766865543154783,
+        "train_acc": 0.7673691860465116,
+        "val_loss": 0.6918379068374634,
+        "val_acc": 0.7742226123809814,
+        "val_macro_f1": 0.6933823297361356,
+        "val_top1": 0.7742226228030644,
+        "seconds": 107.4
+      },
+      {
+        "epoch": 1,
+        "train_loss": 0.43374371279117674,
+        "train_acc": 0.8488372093023255,
+        "val_loss": 0.6123257279396057,
+        "val_acc": 0.8030644655227661,
+        "val_macro_f1": 0.7194896930251018,
+        "val_top1": 0.8030644434429923,
+        "seconds": 104.7
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.332957301583401,
+        "train_acc": 0.8809593023255814,
+        "val_loss": 0.6735020279884338,
+        "val_acc": 0.7994592189788818,
+        "val_macro_f1": 0.7241650029802849,
+        "val_top1": 0.7994592158630014,
+        "seconds": 115.1
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.2748828928831012,
+        "train_acc": 0.9023255813953488,
+        "val_loss": 0.6082184910774231,
+        "val_acc": 0.8179360032081604,
+        "val_macro_f1": 0.7413960517215763,
+        "val_top1": 0.8179360072104551,
+        "seconds": 113.1
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.23293728083372117,
+        "train_acc": 0.9175872093023256,
+        "val_loss": 0.5408341884613037,
+        "val_acc": 0.8382154107093811,
+        "val_macro_f1": 0.7526847747080825,
+        "val_top1": 0.8382154123479044,
+        "seconds": 113.2
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.18780016192170076,
+        "train_acc": 0.9323401162790698,
+        "val_loss": 0.5543063282966614,
+        "val_acc": 0.8526363372802734,
+        "val_macro_f1": 0.7691696511674853,
+        "val_top1": 0.8526363226678684,
+        "seconds": 113.0
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.14742732387642526,
+        "train_acc": 0.9496366279069768,
+        "val_loss": 0.5388541221618652,
+        "val_acc": 0.855790913105011,
+        "val_macro_f1": 0.7695417794267949,
+        "val_top1": 0.8557908968003605,
+        "seconds": 113.3
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.12361176123972549,
+        "train_acc": 0.9561046511627908,
+        "val_loss": 0.5053471922874451,
+        "val_acc": 0.8706624507904053,
+        "val_macro_f1": 0.7797370656054843,
+        "val_top1": 0.8706624605678234,
+        "seconds": 112.8
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.1033951076917177,
+        "train_acc": 0.9635901162790698,
+        "val_loss": 0.5298283100128174,
+        "val_acc": 0.8702117800712585,
+        "val_macro_f1": 0.7858504298162079,
+        "val_top1": 0.8702118071203244,
+        "seconds": 114.2
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.09023719676012217,
+        "train_acc": 0.9686773255813953,
+        "val_loss": 0.526253342628479,
+        "val_acc": 0.875619649887085,
+        "val_macro_f1": 0.7880815036215764,
+        "val_top1": 0.8756196484903109,
+        "seconds": 113.0
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.07401002202789451,
+        "train_acc": 0.9747093023255814,
+        "val_loss": 0.5369910597801208,
+        "val_acc": 0.8724650740623474,
+        "val_macro_f1": 0.7855156299514184,
+        "val_top1": 0.8724650743578188,
+        "seconds": 113.0
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.07082114323627117,
+        "train_acc": 0.9754360465116279,
+        "val_loss": 0.5537139177322388,
+        "val_acc": 0.8715637922286987,
+        "val_macro_f1": 0.7850799991885403,
+        "val_top1": 0.871563767462821,
+        "seconds": 110.8
+      }
+    ]
+  }
+}
