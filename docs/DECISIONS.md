@@ -50,6 +50,14 @@ Facts from the CCT20 metadata (`results/eda/`): 57,786 images after cleaning, 20
 - **Resize once to 320px** (short side) for training: Colab has 2 CPU cores and decoding 1024px JPEGs is the
   bottleneck. The resized set (~2 GB) is kept as `cct20_320.tar` on Drive.
 
+### 2026-12-15 · First 01_eda run on Colab
+- Built `cct20_320.tar` on Drive: 2,047,191,040 bytes (≈2.05 GB), in line with the ~2 GB estimate.
+- `splits.csv` on Drive is byte-for-byte the same size (12,734,070 bytes) as the locally verified file
+  (57,786 rows, leakage test passing).
+- The EDA cells wrote nothing: the notebook imported `cameragenie` in the same kernel that ran `pip install -e`,
+  which a running kernel does not pick up. Fixed by adding `src/` to `sys.path` in the setup cell (commit 4ed6951).
+  The metadata EDA in `results/eda/` is unaffected; only the random-sample IR check is still to run.
+
 ## 2026-12-15 · Phase 2 (baseline code, not yet run)
 
 - ResNet-50 with torchvision ImageNet weights (`resnet50.tv_in1k` via timm), 224px, AdamW (weight decay 0.05),
