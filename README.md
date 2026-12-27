@@ -4,7 +4,7 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Lucas11223/cameragenie/blob/main/notebooks/00_colab_setup.ipynb)
 
-> Status: Phase 3 done; ConvNeXt-Tiny is the best model. Phase 4 (failure analysis) next.
+> Status: Phase 3 done; ConvNeXt-Tiny is the best model. Phase 4 (failure analysis) in progress: run `notebooks/03_failure_analysis.ipynb`.
 
 Camera traps produce millions of images, and most of the work for ecologists is sorting them. Models trained on one set of
 cameras often fail on new ones because they learn the background instead of the animal. CameraGenie trains a classifier

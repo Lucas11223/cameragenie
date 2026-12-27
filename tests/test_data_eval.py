@@ -54,3 +54,27 @@ def test_ir_detection(tmp_path):
     Image.new("RGB", (50, 50), (150, 90, 40)).save(tmp_path / "color.jpg")
     assert channel_difference(tmp_path / "gray.jpg") < 2
     assert channel_difference(tmp_path / "color.jpg") > 2
+
+
+def test_failure_tables_on_synthetic_predictions():
+    import pandas as pd
+    from cameragenie.failure import empty_rates, slice_table, top_confusions
+
+    pred = pd.DataFrame({
+        "label": [0, 0, 1, 1, 2, 2],
+        "pred": [0, 1, 1, 1, 0, 2],
+        "category": ["cat", "cat", "dog", "dog", "empty", "empty"],
+        "pred_name": ["cat", "dog", "dog", "dog", "cat", "empty"],
+        "correct": [True, False, True, True, False, True],
+        "is_ir_gray": [True, False, True, False, False, False],
+        "is_night_ts": [True, True, False, False, False, False],
+        "is_small": [False] * 6, "is_edge": [False] * 6,
+    })
+    t = slice_table(pred, "test_seen")
+    assert t.iloc[0]["n"] == 6
+    ir = t[(t["slice"].str.startswith("infrared")) & t["value"]]
+    assert ir["n"].item() == 2 and ir["top1"].item() == 1.0
+    e = empty_rates(pred, "test_seen")
+    assert e["false_animal_rate_on_empty"] == 0.5 and e["false_empty_rate_on_animals"] == 0.0
+    c = top_confusions(pred, "test_seen")
+    assert set(zip(c["category"], c["pred_name"])) == {("cat", "dog"), ("empty", "cat")}

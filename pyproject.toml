@@ -33,6 +33,7 @@ cameragenie-splits = "cameragenie.splits:main"
 cameragenie-train = "cameragenie.train_cct20:main"
 cameragenie-eda = "cameragenie.eda:main"
 cameragenie-resize = "cameragenie.data:main"
+cameragenie-failure = "cameragenie.failure:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
