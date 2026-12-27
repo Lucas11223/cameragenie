@@ -10,9 +10,9 @@ Top-1 and macro-F1 are on labelled images of the classes the model was trained o
 | 1 | 2026-12-15 | resnet50_baseline.yaml | v1 | ResNet-50 linear probe, 3 epochs | 0.554 | not evaluated | not evaluated | not evaluated | not evaluated | best probe epoch; fine-tune started from it |
 | 2 | 2026-12-15 | resnet50_baseline.yaml | v1 | + full fine-tune, 12 epochs | 0.788 (inflated, see note) | 0.703 | 0.565 | 0.571 | 0.382 | 15 classes; val leaks by time, so val is optimistic |
 | 3 | 2026-12-15 | resnet50_baseline_v2.yaml | v2 | same model, leak-free val, empty is a 16th class | 0.640 | 0.659 | 0.525 | 0.535 | 0.358 | **reference baseline for Phase 3**; animals only: test_unseen top-1 0.553, macro-F1 0.362 |
-| 4 | TBD | p3_balanced_sampler.yaml | v2 | class-balanced sampling | TBD | TBD | TBD | TBD | TBD | first attempt crashed on resume (bug fixed 2026-12-27) |
+| 4 | 2026-12-27 | p3_balanced_sampler.yaml | v2 | class-balanced sampling | 0.674 | 0.647 | 0.593 | 0.533 | 0.351 | macro-F1 +0.067 at seen cameras, none at unseen |
 | 5 | 2026-12-16 | p3_grayscale_aug.yaml | v2 | random grayscale p=0.3 | 0.636 | 0.681 | 0.549 | 0.527 | 0.358 | +2.2 pts at seen cameras, no gain at unseen cameras |
-| 6 | TBD | p3_convnext_tiny.yaml | v2 | ConvNeXt-Tiny backbone | TBD | TBD | TBD | TBD | TBD | trained; Colab stopped before the test_unseen evaluation |
+| 6 | 2026-12-27 | p3_convnext_tiny.yaml | v2 | ConvNeXt-Tiny backbone | 0.730 | 0.714 | 0.625 | **0.552** | **0.391** | **best so far**: +1.8 pts / +0.032 at unseen cameras |
 
 ## Run 2 notes (ResNet-50 baseline, splits v1)
 
@@ -63,3 +63,20 @@ Top-1 and macro-F1 are on labelled images of the classes the model was trained o
   did not make daytime frames generalise better.
 - One seed per run, so differences of 1-2 points may be noise. Verdict: not adopted as the default; colour cues are not
   the main reason the model fails at new cameras.
+
+## Phase 3 ablation summary (all vs run 3, one change each, one seed each)
+
+| Change | Unseen cameras: Δ top-1 / Δ macro-F1 | Seen cameras: Δ top-1 / Δ macro-F1 | Verdict |
+|---|---|---|---|
+| ConvNeXt-Tiny backbone (run 6) | **+1.8 pts / +0.032** | +5.5 pts / +0.100 | **adopted** as the model going forward |
+| Class-balanced sampling (run 4) | −0.1 pts / −0.007 | −1.2 pts / +0.067 | helps rare classes at seen cameras only; not adopted |
+| Grayscale augmentation (run 5) | −0.7 pts / +0.000 | +2.2 pts / +0.024 | not adopted |
+
+- **Only the backbone helped at new cameras, and it helped seen cameras three times as much**, so the seen-to-unseen
+  gap grew from 12.4 to 16.2 points. Better features mostly fit the familiar backgrounds better.
+- ConvNeXt-Tiny gains at unseen cameras: skunk F1 +0.18, dog +0.05, bobcat +0.05, rabbit +0.05; badger gets its first
+  correct predictions (F1 0.13). Rodent stays at 0 (84% predicted as opossum); bird stays at 0.08 (42% → squirrel).
+- Its validation macro-F1 plateaued at ~0.73 from fine-tune epoch 2, so 12 epochs is more than it needs.
+- Balanced sampling lifted seen-camera rare classes (macro-F1 0.525 → 0.593) at the cost of common-class accuracy, but
+  none of that carried to unseen cameras: rebalancing doesn't fix a domain shift.
+- Empty frames remain unsolved by every variant (test_unseen empty F1 0.31-0.32).

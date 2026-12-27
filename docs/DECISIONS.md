@@ -112,3 +112,13 @@ Notes in `results.md`.
   start without a GPU, and the notebook now prints which runs failed.
 - **ConvNeXt-Tiny finished training** but the Colab session ended during evaluation. Re-running only redoes the
   evaluation, since both training stages are complete.
+
+## 2026-12-27 · Phase 3 closed: ConvNeXt-Tiny adopted
+
+- All three ablations are in (table in `results.md`). **ConvNeXt-Tiny is the model going forward**: the only change that
+  helped at unseen cameras (+1.8 pts top-1, +0.032 macro-F1).
+- Balanced sampling and grayscale augmentation are dropped. Balanced sampling's seen-camera macro-F1 gain (+0.067) is
+  recorded as a finding: rebalancing helps rare classes in-domain but not under a camera shift.
+- **MegaDetector crops are deferred, not dropped.** They need a detection pass over ~58k images (roughly 1-1.5 h of T4
+  time, a big share of the free daily quota) and the build plan warns to ship analysis before fancier models. Phase 4
+  (failure analysis) comes first; crops are the first item of future work.
