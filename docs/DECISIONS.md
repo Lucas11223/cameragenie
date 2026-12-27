@@ -101,3 +101,14 @@ Notes in `results.md`.
   MegaDetector crops are the planned fourth ablation; it needs a detection pass over all ~58k images first, so it
   waits until these three are in.
 - Epoch count unchanged (3 probe + 12 fine-tune) for comparability, even though val loss suggests fewer epochs would do.
+
+## 2026-12-27 · Phase 3 status: grayscale done, two runs to finish
+
+- **Grayscale augmentation (run 5) is not adopted.** It helped seen cameras (+2.2 pts top-1) but not unseen cameras
+  (−0.7 pts top-1, macro-F1 unchanged). Single seed, so treat 1-2 point differences as noise.
+- **Balanced-sampler run crashed on resume.** Its first epoch was trained on a Colab session with no GPU, which saves an
+  empty mixed-precision scaler state; loading that into a GPU run raises an error. The notebook loop kept going, so the
+  failure was easy to miss. Fixed: `load_checkpoint` skips an empty scaler state (with a test), the trainer refuses to
+  start without a GPU, and the notebook now prints which runs failed.
+- **ConvNeXt-Tiny finished training** but the Colab session ended during evaluation. Re-running only redoes the
+  evaluation, since both training stages are complete.

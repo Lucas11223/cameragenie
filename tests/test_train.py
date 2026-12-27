@@ -36,3 +36,18 @@ def test_fit_writes_checkpoint_and_resumes(tmp_path):
     ckpt = load_checkpoint(tmp_path / "last.pt", model3)
     assert ckpt["epoch"] == 2
     assert torch.allclose(model3.weight, model2.weight)
+
+
+def test_resume_skips_empty_scaler_state(tmp_path):
+    """A CPU-saved checkpoint (empty scaler state) must resume on a GPU without error."""
+    from cameragenie.train import save_checkpoint
+
+    class StrictScaler:  # behaves like an enabled CUDA GradScaler
+        def load_state_dict(self, sd):
+            if not sd:
+                raise RuntimeError("The source state dict is empty")
+
+    model = nn.Linear(8, 2)
+    save_checkpoint(tmp_path / "last.pt", {"epoch": 0, "model": model.state_dict(), "scaler": {}})
+    ckpt = load_checkpoint(tmp_path / "last.pt", nn.Linear(8, 2), scaler=StrictScaler())
+    assert ckpt["epoch"] == 0

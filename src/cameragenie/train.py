@@ -104,7 +104,9 @@ def load_checkpoint(
         optimizer.load_state_dict(ckpt["optimizer"])
     if scheduler is not None and ckpt.get("scheduler") is not None:
         scheduler.load_state_dict(ckpt["scheduler"])
-    if scaler is not None and ckpt.get("scaler") is not None:
+    # A checkpoint saved without a GPU holds an empty scaler state; loading that
+    # into an enabled GradScaler raises, so keep the fresh scaler instead.
+    if scaler is not None and ckpt.get("scaler"):
         scaler.load_state_dict(ckpt["scaler"])
     return ckpt
 

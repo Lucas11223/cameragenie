@@ -10,9 +10,9 @@ Top-1 and macro-F1 are on labelled images of the classes the model was trained o
 | 1 | 2026-12-15 | resnet50_baseline.yaml | v1 | ResNet-50 linear probe, 3 epochs | 0.554 | not evaluated | not evaluated | not evaluated | not evaluated | best probe epoch; fine-tune started from it |
 | 2 | 2026-12-15 | resnet50_baseline.yaml | v1 | + full fine-tune, 12 epochs | 0.788 (inflated, see note) | 0.703 | 0.565 | 0.571 | 0.382 | 15 classes; val leaks by time, so val is optimistic |
 | 3 | 2026-12-15 | resnet50_baseline_v2.yaml | v2 | same model, leak-free val, empty is a 16th class | 0.640 | 0.659 | 0.525 | 0.535 | 0.358 | **reference baseline for Phase 3**; animals only: test_unseen top-1 0.553, macro-F1 0.362 |
-| 4 | TBD | p3_balanced_sampler.yaml | v2 | class-balanced sampling | TBD | TBD | TBD | TBD | TBD | |
-| 5 | TBD | p3_grayscale_aug.yaml | v2 | random grayscale p=0.3 | TBD | TBD | TBD | TBD | TBD | |
-| 6 | TBD | p3_convnext_tiny.yaml | v2 | ConvNeXt-Tiny backbone | TBD | TBD | TBD | TBD | TBD | |
+| 4 | TBD | p3_balanced_sampler.yaml | v2 | class-balanced sampling | TBD | TBD | TBD | TBD | TBD | first attempt crashed on resume (bug fixed 2026-12-27) |
+| 5 | 2026-12-16 | p3_grayscale_aug.yaml | v2 | random grayscale p=0.3 | 0.636 | 0.681 | 0.549 | 0.527 | 0.358 | +2.2 pts at seen cameras, no gain at unseen cameras |
+| 6 | TBD | p3_convnext_tiny.yaml | v2 | ConvNeXt-Tiny backbone | TBD | TBD | TBD | TBD | TBD | trained; Colab stopped before the test_unseen evaluation |
 
 ## Run 2 notes (ResNet-50 baseline, splits v1)
 
@@ -53,3 +53,13 @@ Top-1 and macro-F1 are on labelled images of the classes the model was trained o
 - **Night still beats day:** test_unseen 0.560 at night vs 0.501 by day (timestamp).
 - **Overfitting is clear:** val loss was lowest after fine-tune epoch 1 (0.874) and rose to 1.239 by epoch 12, while
   val macro-F1 crept up to its best at epoch 9 (0.640). Train accuracy reached 0.967.
+
+## Run 5 notes (grayscale augmentation, vs run 3)
+
+- **No gain where it matters.** test_unseen top-1 0.527 vs 0.535 (−0.7 pts), macro-F1 0.358 vs 0.358 (no change).
+- **A small gain at seen cameras:** test_seen top-1 0.681 vs 0.659 (+2.2 pts), macro-F1 0.549 vs 0.525 (+0.024), with
+  every common class up 0.01-0.07 F1 except rodent.
+- **Night vs day gap unchanged** at unseen cameras (0.549 night vs 0.498 day; run 3: 0.560 vs 0.500), so removing colour
+  did not make daytime frames generalise better.
+- One seed per run, so differences of 1-2 points may be noise. Verdict: not adopted as the default; colour cues are not
+  the main reason the model fails at new cameras.
